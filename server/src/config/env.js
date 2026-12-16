@@ -6,6 +6,7 @@ export const ENV = {
   PORT: process.env.PORT || 5000,
   NODE_ENV: process.env.NODE_ENV || 'development',
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
+  API_URL: process.env.API_URL || `http://localhost:${process.env.PORT || 5000}`,
   ALLOWED_ORIGINS: (process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((origin) => origin.trim())
@@ -42,6 +43,11 @@ export const ENV = {
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || null,
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || null,
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || null,
+
+  // PayHere hosted checkout. Sandbox is enabled unless explicitly disabled.
+  PAYHERE_MERCHANT_ID: process.env.PAYHERE_MERCHANT_ID || null,
+  PAYHERE_MERCHANT_SECRET: process.env.PAYHERE_MERCHANT_SECRET || null,
+  PAYHERE_SANDBOX: process.env.PAYHERE_SANDBOX !== 'false',
 
   // Listing moderation setting (default: active)
   DEFAULT_LISTING_STATUS:

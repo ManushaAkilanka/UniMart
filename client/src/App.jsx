@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { FavoritesProvider } from './context/FavoritesContext';
+import { CartProvider } from './context/CartContext';
 import { PageLayout } from './components/layout/PageLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { SignIn } from './pages/SignIn';
@@ -24,6 +25,9 @@ import { SellerProfile } from './pages/SellerProfile';
 import { Messages } from './pages/Messages';
 import { ModerationConsole } from './pages/ModerationConsole';
 import { Categories } from './pages/Categories';
+import { Cart } from './pages/Cart';
+import { Orders } from './pages/Orders';
+import { OrderDetail } from './pages/OrderDetail';
 
 const PlaceholderPage = ({ title, description }) => (
   <div className="flex flex-col items-center justify-center text-center py-space-3xl gap-space-md">
@@ -58,6 +62,7 @@ export default function App() {
     <AuthProvider>
       <SocketProvider>
         <FavoritesProvider>
+          <CartProvider>
         {/* Pages that need full-bleed layout (no max-w padding wrapper) */}
         <Routes>
           {/* Auth pages – no layout chrome */}
@@ -94,6 +99,14 @@ export default function App() {
               </PageLayout>
             }
           />
+          <Route
+            path="/cart"
+            element={
+              <PageLayout fullWidth>
+                <Cart />
+              </PageLayout>
+            }
+          />
 
           {/* Public seller profile page */}
           <Route
@@ -112,6 +125,26 @@ export default function App() {
               <PageLayout>
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <PageLayout fullWidth>
+                <ProtectedRoute>
+                  <Orders />
+                </ProtectedRoute>
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/orders/:id"
+            element={
+              <PageLayout fullWidth>
+                <ProtectedRoute>
+                  <OrderDetail />
                 </ProtectedRoute>
               </PageLayout>
             }
@@ -226,6 +259,7 @@ export default function App() {
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/browse" replace />} />
         </Routes>
+          </CartProvider>
       </FavoritesProvider>
       </SocketProvider>
     </AuthProvider>

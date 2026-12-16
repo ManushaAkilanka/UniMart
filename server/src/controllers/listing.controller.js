@@ -352,12 +352,17 @@ export const updateListing = async (req, res, next) => {
         message: 'Listing not found.',
       });
     }
-
     // Rule: only the owner can edit
     if (listing.sellerId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to edit this listing.',
+      });
+    }
+    if (listing.status === 'reserved') {
+      return res.status(409).json({
+        success: false,
+        message: 'This listing is reserved for an order and cannot be edited.',
       });
     }
 
@@ -435,12 +440,17 @@ export const deleteListing = async (req, res, next) => {
         message: 'Listing not found.',
       });
     }
-
     // Rule: only the owner can delete
     if (listing.sellerId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to delete this listing.',
+      });
+    }
+    if (listing.status === 'reserved') {
+      return res.status(409).json({
+        success: false,
+        message: 'This listing is reserved for an order and cannot be deleted.',
       });
     }
 
@@ -481,12 +491,17 @@ export const updateListingStatus = async (req, res, next) => {
         message: 'Listing not found.',
       });
     }
-
     // Rule: only the owner can update status
     if (listing.sellerId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'You do not have permission to update this listing.',
+      });
+    }
+    if (listing.status === 'reserved') {
+      return res.status(409).json({
+        success: false,
+        message: 'This listing is reserved for an order and cannot change status.',
       });
     }
 

@@ -107,9 +107,14 @@ const listingSchema = new Schema(
       ref: 'User',
       default: null,
     },
+    reservationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Order',
+      default: null,
+    },
     status: {
       type: String,
-      enum: ['pending', 'active', 'sold', 'fulfilled', 'claimed', 'hidden'],
+      enum: ['pending', 'active', 'reserved', 'sold', 'fulfilled', 'claimed', 'hidden'],
       default: 'pending',
     },
     viewCount: {
@@ -136,6 +141,7 @@ listingSchema.index({ status: 1, listingType: 1, createdAt: -1 });
 listingSchema.index({ status: 1, price: 1 });
 listingSchema.index({ sellerId: 1, status: 1, createdAt: -1 });
 listingSchema.index({ campus: 1 });
+listingSchema.index({ reservationId: 1, status: 1 });
 
 const Listing = mongoose.model('Listing', listingSchema);
 

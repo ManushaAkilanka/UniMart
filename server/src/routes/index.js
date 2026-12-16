@@ -9,6 +9,8 @@ import conversationRoutes from './conversation.routes.js';
 import reportRoutes from './report.routes.js';
 import adminRoutes from './admin.routes.js';
 import notificationRoutes from './notification.routes.js';
+import orderRoutes from './order.routes.js';
+import paymentRoutes from './payment.routes.js';
 
 const router = Router();
 
@@ -22,6 +24,8 @@ router.use('/conversations', conversationRoutes);
 router.use('/reports', reportRoutes);
 router.use('/admin', adminRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/orders', orderRoutes);
+router.use('/payments', paymentRoutes);
 
 export default router;
 

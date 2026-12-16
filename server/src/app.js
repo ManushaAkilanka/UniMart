@@ -35,6 +35,7 @@ app.use(
         objectSrc: ["'none'"],
         mediaSrc: ["'self'"],
         frameSrc: ["'none'"],
+        formAction: ["'self'", 'https://sandbox.payhere.lk', 'https://www.payhere.lk'],
       },
     },
     hsts: {
@@ -73,16 +74,26 @@ app.use((req, res, next) => {
     const contentType = req.headers['content-type'] || '';
     const contentLength = req.headers['content-length'];
     const hasBody = (contentLength && parseInt(contentLength, 10) > 0) || req.headers['transfer-encoding'];
+    const isPayHereNotification =
+      req.method === 'POST' && req.path === '/api/payments/payhere/notify';
 
     // Reject form-urlencoded and text/plain to prevent simple CSRF bypass
-    if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('text/plain')) {
+    if (
+      (contentType.includes('application/x-www-form-urlencoded') && !isPayHereNotification) ||
+      contentType.includes('text/plain')
+    ) {
       return res.status(415).json({
         success: false,
         message: 'Unsupported Content-Type. Please use application/json or multipart/form-data.',
       });
     }
 
-    if (hasBody && !contentType.includes('application/json') && !contentType.includes('multipart/form-data')) {
+    if (
+      hasBody &&
+      !contentType.includes('application/json') &&
+      !contentType.includes('multipart/form-data') &&
+      !isPayHereNotification
+    ) {
       return res.status(415).json({
         success: false,
         message: 'Content-Type must be application/json or multipart/form-data.',

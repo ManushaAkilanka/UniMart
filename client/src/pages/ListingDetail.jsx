@@ -10,6 +10,7 @@ import {
 } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
+import { useCart } from '../context/CartContext';
 import { cn } from '../utils/cn';
 import { Modal } from '../components/ui/Modal';
 import { ListingCard } from '../components/ui/ListingCard';
@@ -82,6 +83,7 @@ export const ListingDetail = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const { isFavorited, toggle } = useFavorites();
+  const { addToCart, items: cartItems } = useCart();
 
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -98,6 +100,7 @@ export const ListingDetail = () => {
   const [reportError, setReportError] = useState('');
   const [claimLoading, setClaimLoading] = useState(false);
   const [claimError, setClaimError] = useState('');
+  const [cartError, setCartError] = useState('');
   const [similarListings, setSimilarListings] = useState([]);
 
   useEffect(() => {
@@ -191,6 +194,16 @@ export const ListingDetail = () => {
   };
 
   const saved = listing ? isFavorited(listing._id) : false;
+  const inCart = listing ? cartItems.some((item) => item._id === listing._id) : false;
+
+  const handleAddToCart = () => {
+    try {
+      addToCart(listing);
+      setCartError('');
+    } catch (err) {
+      setCartError(err.message);
+    }
+  };
 
   const handleSave = async () => {
     if (!isAuthenticated) {
@@ -614,8 +627,8 @@ export const ListingDetail = () => {
                     {[
                       'Meet only during daylight hours in public campus spaces',
                       'Library lobbies, canteen queues, and faculty reception areas are safest',
-                      'Never share personal banking details or transfer money upfront',
-                      'Inspect the item thoroughly before completing the exchange',
+                      "Pay online only through UniMart's PayHere checkout; never use external payment links",
+                      'For cash meetups, inspect the item before paying the seller',
                     ].map((tip) => (
                       <li key={tip} className="flex items-start gap-2">
                         <span className="material-symbols-outlined text-secondary text-sm mt-0.5 shrink-0">
@@ -672,6 +685,32 @@ export const ListingDetail = () => {
                   </div>
                 ) : (
                   <>
+                    {listingType === 'sale' &&
+                      priceMode === 'fixed' &&
+                      status === 'active' &&
+                      meetupSpots?.length > 0 && (
+                      <>
+                        {cartError && <p role="alert" className="text-error font-body-sm text-body-sm text-center">{cartError}</p>}
+                        {inCart ? (
+                          <Link
+                            to="/cart"
+                            className="w-full h-12 rounded-lg border border-secondary text-secondary font-headline-md text-headline-md hover:bg-secondary-container/20 transition-all flex items-center justify-center gap-2"
+                          >
+                            <span className="material-symbols-outlined">shopping_cart</span>
+                            View Cart
+                          </Link>
+                        ) : (
+                          <button
+                            onClick={handleAddToCart}
+                            type="button"
+                            className="w-full h-12 rounded-lg border border-secondary text-secondary font-headline-md text-headline-md hover:bg-secondary-container/20 transition-all flex items-center justify-center gap-2"
+                          >
+                            <span className="material-symbols-outlined">add_shopping_cart</span>
+                            Add to Cart
+                          </button>
+                        )}
+                      </>
+                    )}
                     {/* Claim error */}
                     {claimError && (
                       <p className="text-error font-body-sm text-body-sm text-center">{claimError}</p>

@@ -71,7 +71,8 @@ UniMart implements discrete user tiers:
 - Analytics endpoints (`GET /api/admin/analytics/*`) require both authentication and the `admin` role; moderators and ordinary users receive `403`, and unauthenticated requests receive `401`.
 - Query parameters are restricted by a strict Zod schema to `range` (`7d`, `30d`, `90d`, `all`), `limit` (1–25), `campus`, and `category`.
 - Mongo aggregation response projections expose only seller name, faculty, campus, and masked email (`a***@domain`). They do not project student IDs, password hashes, OAuth IDs, verification/reset tokens, or other credential fields.
-- The product does not process payments. “Estimated value sold” is the sum of listed prices for listings marked sold; it is self-reported and unverified, not revenue. Sold-date trend buckets use `updatedAt` because a dedicated sold timestamp is not stored.
+- PayHere uses its hosted checkout; UniMart does not collect or store card details. Order payment state changes only after the server verifies PayHere's signed notification, order, amount, and currency. Online funds go to UniMart's central merchant account, and seller payouts are manual; this integration does not split or automatically transfer funds.
+- “Estimated value sold” is the sum of listed prices for listings marked sold. It is not a payment or seller-settlement report; cash transactions are self-reported and unverified. Sold-date trend buckets use `updatedAt` because a dedicated sold timestamp is not stored.
 
 ---
 

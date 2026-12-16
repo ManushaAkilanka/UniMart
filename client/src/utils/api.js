@@ -107,6 +107,40 @@ export function releaseClaim(id) {
   return request(`/listings/${id}/release-claim`, { method: 'POST' });
 }
 
+// ── Orders & Checkout ─────────────────────────────────────────────────────────
+
+export function getOrderPaymentOptions() {
+  return request('/orders/payment-options');
+}
+
+export function createOrder(data) {
+  return request('/orders', { method: 'POST', body: JSON.stringify(data) });
+}
+
+export function getMyOrders() {
+  return request('/orders/mine');
+}
+
+export function getSalesOrders() {
+  return request('/orders/sales');
+}
+
+export function getOrderById(id) {
+  return request(`/orders/${id}`);
+}
+
+export function cancelOrder(id) {
+  return request(`/orders/${id}/cancel`, { method: 'POST' });
+}
+
+export function completeSellerOrder(id, sellerOrderId) {
+  return request(`/orders/${id}/seller-orders/${sellerOrderId}/complete`, { method: 'POST' });
+}
+
+export function cancelSellerOrder(id, sellerOrderId) {
+  return request(`/orders/${id}/seller-orders/${sellerOrderId}/cancel`, { method: 'POST' });
+}
+
 // ── Categories ────────────────────────────────────────────────────────────────
 
 /** GET /api/categories */

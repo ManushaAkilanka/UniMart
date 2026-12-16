@@ -241,7 +241,7 @@ export function AnalyticsDashboard() {
       <div className="rounded-xl border border-secondary/20 bg-secondary-container/30 p-space-md">
         <p className="font-headline-sm text-on-surface">Estimated value sold: {money.format(metrics.estimatedValueSold || 0)}</p>
         <p className="mt-1 text-sm text-on-surface-variant">
-          Estimate only: sum of listed prices for listings marked sold. Self-reported and not verified; UniMart does not process payments.
+          Estimate only: sum of listed prices for listings marked sold. This is not a payment or seller-settlement report.
         </p>
       </div>
 

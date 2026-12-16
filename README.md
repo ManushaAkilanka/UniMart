@@ -36,11 +36,26 @@ UniMart/
 ---
 
 ## 🔒 Key Principles & Rules
-1. **Offline Student Payments**: Zero online payment integrations. All transactions happen in person on campus upon physical inspection.
+1. **Campus-first Student Commerce**: Cash is exchanged at a public campus meetup, or buyers may pay online through PayHere before meeting the seller. There is no delivery or cash-on-delivery.
 2. **Strict Currency**: Sri Lankan Rupees (`LKR` / `Rs.`).
 3. **Verified Accounts**: Student identity linked to verified university domains (`@cmb.ac.lk`, `@*.ac.lk`).
 4. **Stitch Design Alignment**: Every UI screen and token is derived directly from the Stitch designs (`projects/476644850781708724`).
 5. **Zero Client Trust**: All authorization, schema validation (via Zod), and sanitization is enforced strictly on the server.
+
+---
+
+## 🛒 Cart, Orders & Payments
+
+- Buyers can add multiple fixed-price sale listings to a cart. Checkout splits the order into seller/meetup groups and reserves each listing while payment or a cash meetup is pending.
+- Cash is paid directly to the seller at the selected public campus meetup. Buyers should inspect items before paying. Delivery and cash-on-delivery are not offered.
+- Buyers can cancel a cash order before a meetup, and sellers can cancel their own cash meetup if plans change; released listings become available again.
+- PayHere uses its hosted checkout. Payment is confirmed only by the server-to-server notification after its signature, order, amount, and currency are verified; browser return URLs are not proof of payment.
+- PayHere funds are received by UniMart's central merchant account. Seller payouts are manual and must be reconciled by the site operator; this integration does not split or automatically transfer funds between sellers.
+- Pending PayHere reservations expire after 20 minutes. A late successful callback is marked for manual payment review rather than authorizing a seller handoff.
+
+### Enabling PayHere
+
+Set `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` in `server/.env`. The integration defaults to PayHere sandbox (`PAYHERE_SANDBOX=true`); sandbox notifications need a publicly reachable `API_URL`, so localhost checkout cannot complete the callback flow. For production, configure a public HTTPS `API_URL` and `CLIENT_URL`, register the callback URL at PayHere, and explicitly set `PAYHERE_SANDBOX=false` with the production merchant credentials. Never expose the merchant secret in the client or commit it to source control.
 
 ---
 

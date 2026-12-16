@@ -5,6 +5,7 @@ import { Avatar } from '../ui/Avatar';
 import { cn } from '../../utils/cn';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
+import { useCart } from '../../context/CartContext';
 import { useUnreadCount } from '../../context/useUnreadCount';
 import { useNotifications } from '../../context/useNotifications';
 import { useTheme } from '../../context/ThemeContext';
@@ -203,6 +204,15 @@ const UserDropdown = ({ user, onLogout, onClose }) => {
           <span>Saved Items</span>
         </Link>
         <Link
+          to="/orders"
+          onClick={onClose}
+          className="flex items-center gap-3 px-4 py-2 text-sm text-on-surface hover:bg-surface-container transition-colors"
+          role="menuitem"
+        >
+          <span className="material-symbols-outlined text-xl text-on-surface-variant">receipt_long</span>
+          <span>My Orders</span>
+        </Link>
+        <Link
           to="/dashboard"
           onClick={onClose}
           className="flex items-center gap-3 px-4 py-2 text-sm text-on-surface hover:bg-surface-container transition-colors"
@@ -257,6 +267,7 @@ export const Navbar = ({ onOpenCampusModal }) => {
 
   const { user, isAuthenticated, logout } = useAuth();
   const { count: favCount } = useFavorites();
+  const { count: cartCount } = useCart();
   const unreadCount = useUnreadCount();
   const { notifications, unreadCount: notifUnread, markOneRead, markAllRead } = useNotifications();
   const { theme, isDark, toggleTheme } = useTheme();
@@ -460,6 +471,19 @@ export const Navbar = ({ onOpenCampusModal }) => {
             <Button variant="primary" size="md" leftIcon="add">
               Post Listing
             </Button>
+          </Link>
+
+          <Link
+            to="/cart"
+            aria-label={`Cart${cartCount ? `, ${cartCount} items` : ''}`}
+            className="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
+          >
+            <span className="material-symbols-outlined text-xl leading-none">shopping_cart</span>
+            {cartCount > 0 && (
+              <span className="absolute top-0 right-0 flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] font-bold">
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            )}
           </Link>
 
           {isAuthenticated ? (
@@ -670,6 +694,18 @@ export const Navbar = ({ onOpenCampusModal }) => {
               );
             })}
 
+            <Link
+              to="/cart"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between px-space-sm py-2 rounded-lg font-headline-sm text-headline-sm hover:bg-surface-container"
+            >
+              <span className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-xl text-secondary">shopping_cart</span>
+                Cart
+              </span>
+              {cartCount > 0 && <span className="font-label-sm text-label-sm text-secondary">{cartCount}</span>}
+            </Link>
+
             {isAuthenticated ? (
               <>
                 <Link
@@ -687,6 +723,14 @@ export const Navbar = ({ onOpenCampusModal }) => {
                 >
                   <span className="material-symbols-outlined text-xl text-on-surface-variant">inventory_2</span>
                   <span>My Listings</span>
+                </Link>
+                <Link
+                  to="/orders"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-space-sm py-2 rounded-lg font-headline-sm text-headline-sm hover:bg-surface-container transition-colors"
+                >
+                  <span className="material-symbols-outlined text-xl text-on-surface-variant">receipt_long</span>
+                  <span>My Orders</span>
                 </Link>
                 <Link
                   to="/saved"

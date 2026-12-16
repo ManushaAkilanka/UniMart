@@ -1,8 +1,10 @@
 import { createServer } from 'http';
+import mongoose from 'mongoose';
 import app from './app.js';
 import { ENV } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { initSocket } from './services/socket.service.js';
+import { expirePendingOrders } from './services/order.service.js';
 
 const startServer = async () => {
   // Fail loudly at startup if Cloudinary credentials are missing in production
@@ -14,6 +16,15 @@ const startServer = async () => {
   }
 
   await connectDB();
+  const orderExpiryTimer =
+    mongoose.connection.readyState === 1
+      ? setInterval(() => {
+          expirePendingOrders().catch((err) => {
+            console.error('[Orders] Could not release expired payment reservations:', err.message);
+          });
+        }, 60 * 1000)
+      : null;
+  orderExpiryTimer?.unref();
 
   // Wrap Express in a plain HTTP server so Socket.IO can share the port
   const httpServer = createServer(app);
@@ -29,6 +40,7 @@ const startServer = async () => {
 
   const handleShutdown = (signal) => {
     console.log(`\n[UniMart Server] Received ${signal}. Shutting down gracefully...`);
+    if (orderExpiryTimer) clearInterval(orderExpiryTimer);
     httpServer.close(() => {
       console.log('[UniMart Server] Closed HTTP server.');
       process.exit(0);

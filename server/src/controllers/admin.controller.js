@@ -417,9 +417,19 @@ export const hideListing = async (req, res, next) => {
     if (!OID.test(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid listing ID.' });
 
     const { reason } = req.body;
-    const listing = await Listing.findByIdAndUpdate(req.params.id, { status: 'hidden' }, { new: true })
+    const listing = await Listing.findOneAndUpdate(
+      { _id: req.params.id, status: { $ne: 'reserved' } },
+      { status: 'hidden' },
+      { new: true }
+    )
       .populate({ path: 'sellerId', select: 'fullName email' });
-    if (!listing) return res.status(404).json({ success: false, message: 'Listing not found.' });
+    if (!listing) {
+      const exists = await Listing.exists({ _id: req.params.id });
+      return res.status(exists ? 409 : 404).json({
+        success: false,
+        message: exists ? 'This listing is reserved for an order.' : 'Listing not found.',
+      });
+    }
 
     await logAction(req, {
       action: 'listing.hidden',
@@ -439,9 +449,19 @@ export const approveListing = async (req, res, next) => {
   try {
     if (!OID.test(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid listing ID.' });
 
-    const listing = await Listing.findByIdAndUpdate(req.params.id, { status: 'active' }, { new: true })
+    const listing = await Listing.findOneAndUpdate(
+      { _id: req.params.id, status: { $ne: 'reserved' } },
+      { status: 'active' },
+      { new: true }
+    )
       .populate({ path: 'sellerId', select: 'fullName email' });
-    if (!listing) return res.status(404).json({ success: false, message: 'Listing not found.' });
+    if (!listing) {
+      const exists = await Listing.exists({ _id: req.params.id });
+      return res.status(exists ? 409 : 404).json({
+        success: false,
+        message: exists ? 'This listing is reserved for an order.' : 'Listing not found.',
+      });
+    }
 
     await logAction(req, { action: 'listing.approved', targetType: 'listing', targetId: listing._id, meta: { title: listing.title } });
 
